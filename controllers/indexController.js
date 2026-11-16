@@ -673,8 +673,6 @@ const indexController = {
       },
     });
   },
-  // TODO
-  // Get this route working
   patchUserProfile: async (req, res, next) => {
     // Reject if they haven't tried to patch anything
     if (!req.body || Object.keys(req.body).length === 0) {

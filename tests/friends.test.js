@@ -2067,11 +2067,9 @@ describe("Friends API", () => {
         ["sentFriendRequests", "123"],
         ["receivedFriendRequests", "123"],
       ];
-
       const originalUser = await db.orm.public.User.where({
         id: user.id,
       }).first();
-
       for (const [key, value] of bannedPatches) {
         const res = await request(app)
           .patch("/users/profile")

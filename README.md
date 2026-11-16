@@ -22,7 +22,7 @@ Plan:
 - [x] GET convo with sender and receiver ID - Search database for 10 most recent messages between yourself and someone else
 - [x] POST message - with sender and receiver ID
 - [x] GET user-search - search for users by their name - to then add them
-- [ ] PATCH user-profile - update profile details like avatar, theme, or status
+- [x] PATCH user-profile - update profile details like avatar, theme, or status
 
 Testing:
 
