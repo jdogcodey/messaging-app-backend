@@ -221,6 +221,12 @@ const indexController = {
   getConvo: async (req, res, next) => {
     const ourUser = req.user.id;
     const otherUser = req.params.userId;
+    if (!otherUser) {
+      res.status(404).json({
+        success: false,
+        message: "Conversation request unsuccessful",
+      });
+    }
     const messages = await db.orm.public.Message.where((m) =>
       or(
         and(
