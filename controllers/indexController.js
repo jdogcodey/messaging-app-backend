@@ -147,8 +147,9 @@ const indexController = {
     }
   },
   getMyMessages: async (req, res, next) => {
-    const userId = req.user.id;
-    const plan = db.raw.sql`
+    try {
+      const userId = req.user.id;
+      const plan = db.raw.sql`
   WITH all_pairs AS (
     SELECT
       m.id AS "messageId",
@@ -185,31 +186,37 @@ const indexController = {
   ORDER BY "createdAt" DESC
   LIMIT 10;
 `
-      .returnsRow({
-        messageId: db.sql.public.Message.columns.id,
-        content: db.sql.public.Message.columns.content,
-        createdAt: db.sql.public.Message.columns.createdAt,
-        senderId: db.sql.public.Message.columns.senderId,
-        recipientId: db.sql.public.User.columns.id,
-        otherUserId: db.sql.public.User.columns.id,
-      })
-      .build();
+        .returnsRow({
+          messageId: db.sql.public.Message.columns.id,
+          content: db.sql.public.Message.columns.content,
+          createdAt: db.sql.public.Message.columns.createdAt,
+          senderId: db.sql.public.Message.columns.senderId,
+          recipientId: db.sql.public.User.columns.id,
+          otherUserId: db.sql.public.User.columns.id,
+        })
+        .build();
 
-    const messageList = await db.query(plan);
-    res.status(200).json({
-      success: true,
-      message: "Message request successful",
-      data: {
-        conversations: messageList,
-        user: {
-          id: req.user.id,
-          first_name: req.user.first_name,
-          last_name: req.user.last_name,
-          username: req.user.username,
-          email: req.user.email,
+      const messageList = await db.query(plan);
+      res.status(200).json({
+        success: true,
+        message: "Message request successful",
+        data: {
+          conversations: messageList,
+          user: {
+            id: req.user.id,
+            first_name: req.user.first_name,
+            last_name: req.user.last_name,
+            username: req.user.username,
+            email: req.user.email,
+          },
         },
-      },
-    });
+      });
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        message: "Server says no",
+      });
+    }
   },
   getConvo: async (req, res, next) => {
     const ourUser = req.user.id;
