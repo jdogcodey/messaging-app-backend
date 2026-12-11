@@ -219,47 +219,54 @@ const indexController = {
     }
   },
   getConvo: async (req, res, next) => {
-    const ourUser = req.user.id;
-    const otherUser = req.params.userId;
-    if (!otherUser) {
-      res.status(404).json({
-        success: false,
-        message: "Conversation request unsuccessful",
-      });
-    }
-    const messages = await db.orm.public.Message.where((m) =>
-      or(
-        and(
-          m.senderId.eq(ourUser),
-          m.recipients.some((r) => r.userId.eq(otherUser)),
+    try {
+      const ourUser = req.user.id;
+      const otherUser = req.params.userId;
+      if (!otherUser) {
+        res.status(404).json({
+          success: false,
+          message: "Conversation request unsuccessful",
+        });
+      }
+      const messages = await db.orm.public.Message.where((m) =>
+        or(
+          and(
+            m.senderId.eq(ourUser),
+            m.recipients.some((r) => r.userId.eq(otherUser)),
+          ),
+          and(
+            m.senderId.eq(otherUser),
+            m.recipients.some((r) => r.userId.eq(ourUser)),
+          ),
         ),
-        and(
-          m.senderId.eq(otherUser),
-          m.recipients.some((r) => r.userId.eq(ourUser)),
-        ),
-      ),
-    )
-      .orderBy((m) => m.createdAt.desc())
-      .limit(10)
-      .all();
-    if (messages.length < 1) {
-      res.status(404).json({
-        success: false,
-        message: "Conversation request unsuccessful",
-      });
-    } else {
-      res.status(200).json({
-        success: true,
-        message: "Conversation request successful",
-        data: {
-          user: {
-            first_name: req.user.first_name,
-            last_name: req.user.last_name,
-            username: req.user.username,
-            email: req.user.email,
+      )
+        .orderBy((m) => m.createdAt.desc())
+        .limit(10)
+        .all();
+      if (messages.length < 1) {
+        res.status(404).json({
+          success: false,
+          message: "Conversation request unsuccessful",
+        });
+      } else {
+        res.status(200).json({
+          success: true,
+          message: "Conversation request successful",
+          data: {
+            user: {
+              first_name: req.user.first_name,
+              last_name: req.user.last_name,
+              username: req.user.username,
+              email: req.user.email,
+            },
+            messages: messages,
           },
-          messages: messages,
-        },
+        });
+      }
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        message: "Server says no",
       });
     }
   },
